@@ -24,3 +24,27 @@ jobs:
         run: python3 scripts/validate.py
       - name: Tests
         run: python3 -m unittest discover -s tests -v
+
+  # One check that sums up every job in this workflow, so a branch rule can require this single
+  # name and never a job name that may later be renamed or split. `if: always()` matters: without
+  # it a failed job above would SKIP this one, and GitHub counts a skipped required check as
+  # passing. A cancelled run fails here too. EVERY job added to this workflow must be listed in
+  # `needs`, or it stops counting.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every CI job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(", ")')
+          if [ -n "$failed" ]; then
+            echo "::error::These CI jobs did not succeed: $failed"
+            exit 1
+          fi
+          echo "All $(echo "$RESULTS" | jq length) CI jobs succeeded."
