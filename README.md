@@ -119,7 +119,7 @@ python3 scripts/validate.py        # schema, no control characters, unique slugs
 python3 -m unittest discover -s tests
 ```
 
-The build never reads the clock (the version and date come from `source/release.json`), so the same source always produces byte-identical files. The [Verify workflow](.github/workflows/verify.yml) runs all three on every push and pull request to `main`.
+The build never reads the clock (the version and date come from `source/release.json`), so the same source always produces byte-identical files. The [Verify workflow](.github/workflows/verify.yml) runs all three on every push to `main` or a `publish/` branch, then its `CI passed` job sums them up. `main` only accepts a commit whose `CI passed` already succeeded, so a release goes to `publish/<tag>` first, and `main` moves to it once that check is green.
 
 ## License
 

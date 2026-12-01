@@ -1,8 +1,10 @@
 name: Verify
 
 on:
+  # main is protected: a push there needs "CI passed" on that exact commit first. Bots Manager's Publish
+  # pushes each release to publish/<tag>, waits for CI passed here, then fast-forwards main to it.
   push:
-    branches: [main]
+    branches: [main, "publish/**"]
   pull_request:
     branches: [main]
 
